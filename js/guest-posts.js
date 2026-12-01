@@ -5,7 +5,7 @@
   var KEY = 'adf_gp_v1';
   var MAXQ = 20;
   var catalog = { sites: [], discountContentProvided: 0.2 };
-  var state = { cart: {}, content: false, region: 'INTL', done: false, beaconSig: '', cat: '' };
+  var state = { limit: 150, cart: {}, content: false, region: 'INTL', done: false, beaconSig: '', cat: '' };
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
   function save() {
@@ -72,7 +72,7 @@
     var mk = function (label, val, n) {
       var b = el('button', 'gp-chip' + (state.cat === val ? ' on' : ''), label); b.type = 'button';
       if (n != null) b.appendChild(el('em', null, String(n)));
-      b.onclick = function () { state.cat = val; renderChips(); renderTable(); };
+      b.onclick = function () { state.cat = val; state.limit = 150; renderChips(); renderTable(); };
       box.appendChild(b);
     };
     mk('All', '', catalog.sites.length);
@@ -88,7 +88,7 @@
       empty.textContent = catalog.sites.length ? 'No websites match these filters. Try widening the DA or price range.' : 'Our publisher list is being updated. Please check back soon, or contact us and we will send you available sites.';
     } else empty.style.display = 'none';
     var group = $('gpSort').value === 'category', last = null;
-    rows.forEach(function (s) {
+    rows.slice(0, state.limit).forEach(function (s) {
       if (group && cats(s)[0] !== last) {
         last = cats(s)[0];
         var n = rows.filter(function (x) { return cats(x)[0] === last; }).length;
@@ -98,12 +98,17 @@
       var tr = el('tr');
       var tdAdd = el('td', 'c-add'); tdAdd.appendChild(addControl(s)); tr.appendChild(tdAdd);
       var tdN = el('td', 'c-name'); tdN.setAttribute('data-l', 'Website'); tdN.appendChild(el('span', 'gp-name', s.name)); tr.appendChild(tdN);
-      [['DA', s.da], ['PA', s.pa], ['DR', s.dr == null ? '—' : s.dr], ['Traffic / mo', kfmt(s.traffic)]].forEach(function (p) { var td = el('td'); td.setAttribute('data-l', p[0]); td.appendChild(el('span', 'gp-num', String(p[1]))); tr.appendChild(td); });
+      [['DA', s.da || '—'], ['PA', s.pa || '—'], ['DR', s.dr == null ? '—' : s.dr], ['Traffic / mo', kfmt(s.traffic)]].forEach(function (p) { var td = el('td'); td.setAttribute('data-l', p[0]); td.appendChild(el('span', 'gp-num', String(p[1]))); tr.appendChild(td); });
       var tdNi = el('td'); tdNi.setAttribute('data-l', 'Category'); cats(s).forEach(function (c) { tdNi.appendChild(el('span', 'gp-niche', c)); tdNi.appendChild(document.createTextNode(' ')); }); tr.appendChild(tdNi);
       var tdL = el('td'); tdL.setAttribute('data-l', 'Link'); tdL.appendChild(el('span', 'gp-link ' + linkCls(s.link), linkLabel(s.link))); tr.appendChild(tdL);
       var tdP = el('td'); tdP.setAttribute('data-l', 'Price'); tdP.appendChild(el('span', 'gp-price', money(unitMinor(s)))); tr.appendChild(tdP);
       body.appendChild(tr);
     });
+    var more = $('gpMore');
+    if (more) {
+      more.style.display = rows.length > state.limit ? '' : 'none';
+      more.textContent = 'Show ' + Math.min(150, rows.length - state.limit) + ' more websites (' + (rows.length - state.limit) + ' remaining)';
+    }
   }
   function addControl(s) {
     var q = state.cart[s.id] || 0;
@@ -204,8 +209,9 @@
       bn.textContent = 'Thank you! If your payment went through, a confirmation email is on its way and we will start on your guest posts.';
       state.cart = {}; state.done = true; save();
     }
-    ['gpSearch', 'gpLink', 'gpDaMin', 'gpDaMax', 'gpPMin', 'gpPMax', 'gpSort'].forEach(function (id) { $(id).addEventListener('input', renderTable); $(id).addEventListener('change', renderTable); });
-    $('gpReset').addEventListener('click', function () { ['gpSearch', 'gpLink', 'gpDaMin', 'gpDaMax', 'gpPMin', 'gpPMax'].forEach(function (id) { $(id).value = ''; }); $('gpSort').value = 'category'; state.cat = ''; renderChips(); renderTable(); });
+    ['gpSearch', 'gpLink', 'gpDaMin', 'gpDaMax', 'gpPMin', 'gpPMax', 'gpSort'].forEach(function (id) { $(id).addEventListener('input', function () { state.limit = 150; renderTable(); }); $(id).addEventListener('change', function () { state.limit = 150; renderTable(); }); });
+    $('gpReset').addEventListener('click', function () { ['gpSearch', 'gpLink', 'gpDaMin', 'gpDaMax', 'gpPMin', 'gpPMax'].forEach(function (id) { $(id).value = ''; }); $('gpSort').value = 'category'; state.cat = ''; state.limit = 150; renderChips(); renderTable(); });
+    var mb = $('gpMore'); if (mb) mb.addEventListener('click', function () { state.limit += 150; renderTable(); });
     $('gpContent').addEventListener('change', function () { state.content = this.checked; save(); renderAll(); });
     ['gpName', 'gpEmail', 'gpPhone', 'gpNotes'].forEach(function (id) { $(id).addEventListener('input', save); });
     $('gpFab').addEventListener('click', function () { openDrawer(true); });
