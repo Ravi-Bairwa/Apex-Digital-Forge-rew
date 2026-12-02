@@ -84,5 +84,3 @@
 
 .gp-more{display:block;width:100%;padding:16px;background:var(--dark3);border:0;border-top:1px solid var(--border2);color:var(--muted2);font:inherit;font-weight:600;cursor:pointer}
 .gp-more:hover{color:#fff}
-
-.gp-wa{display:block;margin-top:10px;text-align:center;font-size:14px;font-weight:600;color:#25D366;text-decoration:none}.gp-wa:hover{text-decoration:underline}
