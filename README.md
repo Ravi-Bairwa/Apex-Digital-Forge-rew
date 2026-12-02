@@ -12,7 +12,7 @@ Apex Digital Forge provides white-label link-building and SEO services for agenc
 **Contact:**
 - Email: apexdigitalforge@gmail.com
 - WhatsApp: +91 99280 06168
-- Location: New York, USA
+- Location: Jaipur, Rajasthan, India
 
 ---
 
@@ -89,4 +89,4 @@ To deploy your own version:
 
 ---
 
-*© 2026 Apex Digital Forge — Ravi Bairwa, New York, USA*
+*© 2026 Apex Digital Forge — Ravi Bairwa, Jaipur, India*
