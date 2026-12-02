@@ -72,7 +72,7 @@
     var mk = function (label, val, n) {
       var b = el('button', 'gp-chip' + (state.cat === val ? ' on' : ''), label); b.type = 'button';
       if (n != null) b.appendChild(el('em', null, String(n)));
-      b.onclick = function () { state.cat = val; state.limit = 150; renderChips(); renderTable(); };
+      b.onclick = function () { state.cat = val; state.limit = 150; renderChips(); renderTable(); updateWa(); };
       box.appendChild(b);
     };
     mk('All', '', catalog.sites.length);
@@ -152,7 +152,7 @@
     $('gpCheckout').disabled = !t.count;
     $('gpCheckout').style.opacity = t.count ? '1' : '.5';
   }
-  function renderAll() { renderTable(); renderBucket(); }
+  function renderAll() { renderTable(); renderBucket(); updateWa(); }
   function openDrawer(open) {
     $('gpDrawer').classList.toggle('open', open); $('gpBackdrop').classList.toggle('open', open);
     $('gpDrawer').setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -197,6 +197,35 @@
     try { navigator.sendBeacon('/api/guest-checkout', new Blob([JSON.stringify(p)], { type: 'application/json' })); } catch (e) {}
   }
 
+  /* ---------- WhatsApp: pre-filled message + interest beacon ---------- */
+  var WA = '918209374032', waSig = '';
+  function waText() {
+    var t = totals(), ids = Object.keys(state.cart).filter(site), lines = [];
+    lines.push('Hi Apex Digital Forge, I found your guest post list and I am interested.');
+    if (ids.length) {
+      lines.push('', 'Sites in my bucket (' + t.count + '):');
+      ids.slice(0, 15).forEach(function (id) { var s = site(id); lines.push('• ' + s.name + ' (DA ' + s.da + ') x' + state.cart[id] + ' - ' + money(unitPaid(s) * state.cart[id])); });
+      if (ids.length > 15) lines.push('+ ' + (ids.length - 15) + ' more');
+      lines.push('Total: ' + money(t.tot) + (state.content ? ' (I will provide the content)' : ''));
+    } else if (state.cat) {
+      lines.push('', 'I am looking for sites in: ' + state.cat);
+    }
+    lines.push('', 'Please help me choose the best sites.');
+    return lines.join('\n');
+  }
+  function waHref() { return 'https://api.whatsapp.com/send?phone=' + WA + '&text=' + encodeURIComponent(waText()); }
+  function updateWa() {
+    var a = document.querySelector('.whatsapp-float'); if (a) a.setAttribute('href', waHref());
+    var b = $('gpWa'); if (b) b.setAttribute('href', waHref());
+  }
+  function waBeacon() {
+    var p = new URLSearchParams(location.search), q = $('gpSearch') ? $('gpSearch').value.trim() : '';
+    var items = Object.keys(state.cart).map(function (id) { return { id: id, qty: state.cart[id] }; });
+    var body = { items: items, contentProvided: state.content, cat: state.cat, q: q, utm_source: p.get('utm_source') || '', utm_medium: p.get('utm_medium') || '', utm_campaign: p.get('utm_campaign') || '', ref: document.referrer || '' };
+    var sig = JSON.stringify([items, state.cat, q]); if (sig === waSig) return; waSig = sig;
+    try { navigator.sendBeacon('/api/guest-wa', new Blob([JSON.stringify(body)], { type: 'application/json' })); } catch (e) {}
+  }
+
   /* ---------- init ---------- */
   function init() {
     var saved = load();
@@ -210,10 +239,13 @@
       state.cart = {}; state.done = true; save();
     }
     ['gpSearch', 'gpLink', 'gpDaMin', 'gpDaMax', 'gpPMin', 'gpPMax', 'gpSort'].forEach(function (id) { $(id).addEventListener('input', function () { state.limit = 150; renderTable(); }); $(id).addEventListener('change', function () { state.limit = 150; renderTable(); }); });
-    $('gpReset').addEventListener('click', function () { ['gpSearch', 'gpLink', 'gpDaMin', 'gpDaMax', 'gpPMin', 'gpPMax'].forEach(function (id) { $(id).value = ''; }); $('gpSort').value = 'category'; state.cat = ''; state.limit = 150; renderChips(); renderTable(); });
+    $('gpReset').addEventListener('click', function () { ['gpSearch', 'gpLink', 'gpDaMin', 'gpDaMax', 'gpPMin', 'gpPMax'].forEach(function (id) { $(id).value = ''; }); $('gpSort').value = 'category'; state.cat = ''; state.limit = 150; renderChips(); renderTable(); updateWa(); });
     var mb = $('gpMore'); if (mb) mb.addEventListener('click', function () { state.limit += 150; renderTable(); });
     $('gpContent').addEventListener('change', function () { state.content = this.checked; save(); renderAll(); });
     ['gpName', 'gpEmail', 'gpPhone', 'gpNotes'].forEach(function (id) { $(id).addEventListener('input', save); });
+    $('gpSearch').addEventListener('input', updateWa);
+    document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.whatsapp-float, #gpWa'); if (a) { updateWa(); waBeacon(); } });
+    updateWa();
     $('gpFab').addEventListener('click', function () { openDrawer(true); });
     $('gpClose').addEventListener('click', function () { openDrawer(false); });
     $('gpBackdrop').addEventListener('click', function () { openDrawer(false); });
