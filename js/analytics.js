@@ -4,7 +4,7 @@
    - When a visitor submits a form (contact, quick audit, guest-post checkout) their email/name/phone are
      attached to their earlier browsing, so the lead arrives with pages viewed + traffic source. */
 (function () {
-  var POSTHOG_KEY = '';                       // <- paste your PostHog project API key (starts with phc_)
+  var POSTHOG_KEY = 'phc_mQBbyeNT4V6yr56AY7VHENM7hNb7x9ZAZxQpTFdazshw';                       // <- paste your PostHog project API key (starts with phc_)
   var POSTHOG_HOST = 'https://us.i.posthog.com';
   var ASSETS_HOST = 'https://us-assets.i.posthog.com';
   if (!POSTHOG_KEY) return;
