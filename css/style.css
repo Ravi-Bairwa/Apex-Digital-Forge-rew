@@ -366,7 +366,7 @@ footer { background: var(--dark); border-top: 1px solid var(--border); padding: 
   }
   /* Pricing cards most popular badge */
   [style*="position:absolute;top:-12px"] {
-    font-size: 10px !important;
+    font-size: 11px !important;
   }
 }
 
@@ -1183,3 +1183,13 @@ a.cs-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px;
 .cs-stat-label { display: block; font-size: 13px; color: var(--muted2); line-height: 1.45; }
 .cs-permission { font-size: 13px; color: var(--muted2); margin-top: 28px; }
 @media (prefers-reduced-motion: reduce) { .cs-card, .cs-arrow { transition: none; } }
+
+/* ═══════════════════════════════════════════
+   Mobile polish (Nov 29): readable badges, easier taps, WhatsApp clear of the guest-post bucket bar
+═══════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .pkg-pop, [style*="font-size:10px"] { font-size: 11px !important; }
+  details > summary { padding: 10px 0; }
+  html .gp-x { min-width: 44px; min-height: 44px; }
+  body:has(.gp-fab) .whatsapp-float { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
