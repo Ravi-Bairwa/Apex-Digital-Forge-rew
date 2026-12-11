@@ -887,6 +887,34 @@
       "destination": "/blog/seo-services-leeds.html"
     },
     {
+      "source": "/blog/seo-services-reading",
+      "destination": "/blog/seo-services-reading.html"
+    },
+    {
+      "source": "/blog/seo-services-exeter",
+      "destination": "/blog/seo-services-exeter.html"
+    },
+    {
+      "source": "/blog/seo-services-york",
+      "destination": "/blog/seo-services-york.html"
+    },
+    {
+      "source": "/blog/seo-services-plymouth",
+      "destination": "/blog/seo-services-plymouth.html"
+    },
+    {
+      "source": "/blog/seo-services-coventry",
+      "destination": "/blog/seo-services-coventry.html"
+    },
+    {
+      "source": "/blog/seo-services-norwich",
+      "destination": "/blog/seo-services-norwich.html"
+    },
+    {
+      "source": "/blog/seo-services-swansea",
+      "destination": "/blog/seo-services-swansea.html"
+    },
+    {
       "source": "/blog/seo-services-sheffield",
       "destination": "/blog/seo-services-sheffield.html"
     },
