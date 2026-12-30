@@ -543,6 +543,22 @@
       "destination": "/blog/seo-services-toronto.html"
     },
     {
+      "source": "/blog/seo-services-ottawa",
+      "destination": "/blog/seo-services-ottawa.html"
+    },
+    {
+      "source": "/blog/seo-services-edmonton",
+      "destination": "/blog/seo-services-edmonton.html"
+    },
+    {
+      "source": "/blog/seo-services-winnipeg",
+      "destination": "/blog/seo-services-winnipeg.html"
+    },
+    {
+      "source": "/blog/seo-services-halifax",
+      "destination": "/blog/seo-services-halifax.html"
+    },
+    {
       "source": "/blog/seo-services-dubai",
       "destination": "/blog/seo-services-dubai.html"
     },
