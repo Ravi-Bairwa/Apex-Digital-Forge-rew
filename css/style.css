@@ -1193,3 +1193,9 @@ a.cs-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px;
   html .gp-x { min-width: 44px; min-height: 44px; }
   body:has(.gp-fab) .whatsapp-float { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* case study cards: only the title is the link, whole card stays clickable */
+.cs-card{position:relative}
+.cs-link{color:inherit;text-decoration:none}
+.cs-link::after{content:"";position:absolute;inset:0}
+.cs-card:focus-within{outline:2px solid var(--accent);outline-offset:2px}
